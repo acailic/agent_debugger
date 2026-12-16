@@ -109,6 +109,19 @@ cat gateway.json
 # }
 python3 -m evidence.gateway --config gateway.json
 
+#    Remote MCP server? Replace "upstream_command" with the streamable-HTTP
+#    form (mutually exclusive; the agent→gateway side stays stdio):
+#      "upstream": {
+#        "transport": "http",
+#        "url": "https://mcp.internal.example/mcp",
+#        "auth": {"type": "bearer", "token_env": "MCP_UPSTREAM_TOKEN"}
+#      }
+#    The token is resolved from the named environment variable at startup;
+#    a missing token refuses to start (fail closed). The token never appears
+#    in the launcher JSON, evidence, or logs. JSON and text/event-stream
+#    responses are both handled; Mcp-Session-Id is carried from the
+#    initialize handshake.
+
 # 3. Finalize the independent checkpoint (event count + final hash) and
 #    export the evidence package (manifest.json, events.ndjson,
 #    signature) into the directory Peaky Peek reads

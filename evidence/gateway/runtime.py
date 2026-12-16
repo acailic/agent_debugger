@@ -46,7 +46,7 @@ from evidence.checkpoint import CheckpointStore
 from evidence.contracts import EvidenceSink, InMemoryEvidenceSink
 from evidence.gateway.config import GatewayConfig
 from evidence.gateway.proxy import EvidenceGateway
-from evidence.gateway.rpc import StdioUpstream
+from evidence.gateway.rpc import HttpUpstream, StdioUpstream
 from evidence.ledger import ChainLedger
 from evidence.schema import FinalCheckpoint
 from evidence.signing import EvidenceSigner
@@ -64,7 +64,7 @@ class GatewayRuntime:
     gateway: EvidenceGateway
     signer: EvidenceSigner
     sink: EvidenceSink
-    upstream: StdioUpstream
+    upstream: StdioUpstream | HttpUpstream
     ledger: ChainLedger | None = None
     checkpoints: CheckpointStore | None = None
 
@@ -127,7 +127,7 @@ def build_runtime(config_path: str | Path) -> GatewayRuntime:
                 policy_version=config.policy_version,
             )
 
-    upstream = StdioUpstream(config.upstream_command, timeout_s=config.upstream_timeout_s)
+    upstream = _build_upstream(config)
     gateway = EvidenceGateway(config, sink=sink, upstream=upstream, on_execution_started=on_execution_started)
     return GatewayRuntime(
         config=config,
@@ -138,6 +138,33 @@ def build_runtime(config_path: str | Path) -> GatewayRuntime:
         ledger=ledger,
         checkpoints=checkpoints,
     )
+
+
+def _build_upstream(config: GatewayConfig) -> StdioUpstream | HttpUpstream:
+    """Construct the configured upstream transport.
+
+    HTTP auth resolves the bearer token from the named environment variable
+    at startup; a missing token refuses to start (fail closed) and the token
+    itself is never stored in config, evidence, or logs.
+    """
+    if config.upstream is not None:
+        headers: dict[str, str] = {}
+        if config.upstream.auth is not None:
+            token = os.environ.get(config.upstream.auth.token_env, "")
+            if not token:
+                raise ValueError(
+                    f"upstream bearer token environment variable "
+                    f"{config.upstream.auth.token_env!r} is not set"
+                )
+            headers["Authorization"] = f"Bearer {token}"
+        timeout = (
+            config.upstream.timeout_s
+            if config.upstream.timeout_s is not None
+            else config.upstream_timeout_s
+        )
+        return HttpUpstream(config.upstream.url, headers=headers, timeout_s=timeout)
+    assert config.upstream_command is not None  # enforced by GatewayConfig
+    return StdioUpstream(config.upstream_command, timeout_s=config.upstream_timeout_s)
 
 
 def finalize_execution(runtime: GatewayRuntime) -> FinalCheckpoint | None:
@@ -163,7 +190,7 @@ def finalize_execution(runtime: GatewayRuntime) -> FinalCheckpoint | None:
 
 def write_launcher_example(path: str | Path, config: GatewayConfig, runtime: dict[str, str]) -> Path:
     """Serialize a launcher JSON (policy fields + runtime section)."""
-    document = config.model_dump(mode="json")
+    document = config.model_dump(mode="json", exclude_none=True)
     document[_RUNTIME_SECTION] = runtime
     target = Path(path)
     target.parent.mkdir(parents=True, exist_ok=True)

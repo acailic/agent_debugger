@@ -36,6 +36,7 @@ dependencies = [
     "aiofiles>=23.0",
     "bcrypt>=4.0",
     "cryptography>=42.0",  # evidence box: Ed25519 signing (RFC 8032)
+    "httpx>=0.24",  # evidence gateway: streamable-HTTP upstream transport
 ]
 
 [project.optional-dependencies]

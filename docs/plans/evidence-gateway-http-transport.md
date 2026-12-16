@@ -1,6 +1,11 @@
 # Evidence gateway: HTTP transport design brief (G1)
 
-**Dated: 2026-12-16. Status: proposal — not implemented.** Gap **G1** in the
+**Dated: 2026-12-16. Status: upstream HTTP DELIVERED 2026-12-16**
+(`HttpUpstream` in `evidence/gateway/rpc.py`, `upstream` config section,
+runtime bearer resolution, tests in `tests/evidence/test_http_upstream.py`).
+The agent→gateway side remains stdio by design. Open questions below marked
+"deferred" still apply (mTLS, server-identity re-approval details, remote
+latency measurement in the pilot). Gap **G1** in the
 [developer gap register](../research/2026-12-16-developer-gaps.md): the v0.7.0
 gateway is JSON-RPC 2.0 over stdio only (`evidence/gateway/proxy.py`,
 `evidence/gateway/rpc.py`), so remote MCP servers — the enterprise norm — cannot

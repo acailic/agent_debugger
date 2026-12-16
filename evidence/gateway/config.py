@@ -10,13 +10,45 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 from evidence.schema import IdentitySource, ToolBinding
 
-__all__ = ["GatewayConfig"]
+__all__ = ["GatewayConfig", "UpstreamAuth", "UpstreamHttp"]
+
+
+class UpstreamAuth(BaseModel):
+    """Authentication for a remote upstream MCP server.
+
+    Only the *environment variable name* is stored here — the token itself is
+    resolved at startup and never appears in config, evidence, or logs.
+    """
+
+    model_config = ConfigDict(extra="forbid")
+
+    type: Literal["bearer"] = "bearer"
+    token_env: str = Field(min_length=1)
+
+
+class UpstreamHttp(BaseModel):
+    """Streamable-HTTP upstream: the gateway calls a remote MCP server."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    transport: Literal["http"] = "http"
+    url: str = Field(min_length=1)
+    auth: UpstreamAuth | None = None
+    #: Overrides ``upstream_timeout_s`` for HTTP requests when set.
+    timeout_s: float | None = Field(default=None, gt=0)
+
+    @field_validator("url")
+    @classmethod
+    def _http_scheme(cls, value: str) -> str:
+        if not value.startswith(("http://", "https://")):
+            raise ValueError("upstream.url must start with http:// or https://")
+        return value
 
 
 class GatewayConfig(BaseModel):
@@ -25,6 +57,11 @@ class GatewayConfig(BaseModel):
     ``principal`` is a *declared* identity (stdio transport, pilot
     scope): nothing authenticates it, which is why every decision event
     records ``identity_source`` alongside it.
+
+    Exactly one upstream form is required:
+
+    - ``upstream_command`` — stdio (the gateway spawns the MCP server);
+    - ``upstream`` — streamable HTTP (remote MCP server).
     """
 
     model_config = ConfigDict(extra="forbid")
@@ -37,12 +74,23 @@ class GatewayConfig(BaseModel):
     #: Approved tool bindings — a call is allowed only when name AND
     #: schema hash match one of these.
     bindings: list[ToolBinding] = Field(default_factory=list)
-    #: Argv used to spawn the real MCP server (used by ``main()``).
-    upstream_command: list[str] = Field(min_length=1)
+    #: Argv used to spawn the real MCP server (stdio transport).
+    upstream_command: list[str] | None = Field(default=None, min_length=1)
+    #: Remote MCP server over streamable HTTP (mutually exclusive with
+    #: ``upstream_command``).
+    upstream: UpstreamHttp | None = None
     #: When set, injected into allowed tool calls as the idempotency key
     #: before forwarding (unless the client already supplied one).
     idempotency_argument_name: str | None = None
     upstream_timeout_s: float = Field(default=5.0, gt=0)
+
+    @model_validator(mode="after")
+    def _exactly_one_upstream(self) -> GatewayConfig:
+        if self.upstream_command is None and self.upstream is None:
+            raise ValueError("one of upstream_command (stdio) or upstream (http) is required")
+        if self.upstream_command is not None and self.upstream is not None:
+            raise ValueError("upstream_command and upstream are mutually exclusive")
+        return self
 
     @classmethod
     def from_dict(cls, data: dict[str, Any]) -> GatewayConfig:
