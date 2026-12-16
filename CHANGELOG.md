@@ -6,6 +6,34 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 
+## [Unreleased]
+
+### Fixed
+- **Docker image** — the v0.7.0 image crashed at import
+  (`ModuleNotFoundError: No module named 'evidence'`) because the Dockerfile
+  did not copy `evidence/`. Added `COPY evidence/`; a static drift test
+  (`tests/test_dockerfile_packaging.py`) now compares the Dockerfile's copied
+  packages against `pyproject-server.toml` in both directions.
+- **Evidence demo** — `examples/09_evidence_box.py` no longer force-inserts
+  the repo root on `sys.path`; an installed-wheel run now genuinely imports
+  from site-packages (source checkouts still work unchanged).
+
+### Added
+- `peaky-peek doctor` — preflight command checking Python version, server
+  dependencies, the database directory, the bind port, bundled UI assets, the
+  evidence package directory and the auth mode; exits nonzero on failures.
+- Packaging: sdist exclude lists so releases no longer carry ~95 MB of
+  docs media, tests and tooling state (wheels were already clean).
+- Evidence pilot kit: [pilot checklist](docs/pilots/evidence-box-pilot.md)
+  (decision record, staging call matrix, reconciliation, measurement, go/no-go)
+  and `scripts/pilot_measure_gateway.py` — direct-vs-gateway latency harness
+  against the ≤ 50 ms p95 overhead target.
+
+### Docs
+- 2026-12-16 verification evidence (suite, contract gate, browser smoke,
+  install smoke, installed-wheel evidence CLI), developer-needs gap analysis,
+  refreshed ROADMAP/progress headers and the post-v0.7.0 next-steps plan.
+
 ## [0.7.0] - 2026-11-11
 
 #### Agent Evidence Box — signed, offline-verifiable evidence for controlled MCP flows (server)

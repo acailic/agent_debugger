@@ -1,7 +1,9 @@
 # Peaky Peek roadmap
 
-**Last verified: 2026-09-20. Source: local and remote `main` at `f832204`.
-Latest release: v0.4.0 at `5a807cf`; later commits are not part of that release.**
+**Last verified: 2026-12-16. Source: `main` at `8049d24` (plus the
+verification-driven working-tree changes recorded in the same-day research
+notes). Latest release: v0.7.0 at `4c933e5`; the 2026-09-20 queue below is
+historical and every item through Q15 has since closed.**
 
 This is the single source of priorities for the repository. It contains the
 ambitious development plans as workstreams, with their current state, dependencies
@@ -15,6 +17,13 @@ hosting and advanced automation are later extensions of that complete workflow.
 
 ## Read this first
 
+- [Dated next-steps plan](plans/2026-12-16-next-steps.md) — post-Evidence-Box
+  sequencing (verify → pilot kit → commercial gate)
+- [2026-12-16 verification evidence](research/2026-12-16-verification.md) —
+  suite, contract, browser, install-smoke and installed-wheel results on
+  `8049d24`, including the Docker `evidence/` packaging fix it surfaced
+- [Developer-needs gap analysis](research/2026-12-16-developer-gaps.md) —
+  framework/transport/OTel gaps vs. December 2026 market signals
 - [Verified implementation snapshot](guides/progress.md)
 - [Latest delivery follow-up](research/2026-09-20-delivery-followup.md) and
   [PR #325 review](reports/2026-09-20-pr325-review.md)
@@ -876,6 +885,23 @@ debugger as the safety enforcement system; implementing every proposed stream
 before testing the main user journey.
 
 ## Shipped history and superseded plans
+
+- 2026-12-16 (verification wave): full suite green (3,733 passed / 20 skipped),
+  contract gate 74 routes / 0 drifts, real-browser smoke green, install smoke
+  green, installed-wheel `peaky-peek-evidence` proof; fixed the Docker image
+  missing `COPY evidence/` (v0.7.0 regression, server crashed at import) with
+  a static drift test. See [verification](research/2026-12-16-verification.md).
+
+- 2026-11-11 (v0.7.0): Agent Evidence Box — MCP evidence gateway (stdio,
+  fail-closed, idempotency keys, binding approval), atomic Ed25519 chain
+  ledger, independent checkpoint store, offline-verifiable packages,
+  `peaky-peek-evidence` CLI with full tamper matrix, investigation adapter +
+  evidence API + Audit UI panel, one-command demo. See
+  [runbook](evidence-box.md).
+
+- 2026-09-21 (v0.6.0): science-foundations release — STAMP/MAST failure
+  typing, latent conditions, program slices + damage radius, claim-verification
+  fractions, Tarantula spectrum and `pass^k` reliability; 32 paper notes.
 
 - 2026-09-21 (post-v0.5.0 wave): regression-lab CI gate (committed baseline bundle gates engine
   changes through the normal suite), onboarding contract repaired (canonical pip install path,
