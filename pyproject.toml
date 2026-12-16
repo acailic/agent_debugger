@@ -75,10 +75,33 @@ packages = ["agent_debugger_sdk"]
 
 [tool.hatch.build]
 exclude = [
+    # Repo-only trees: keep sdists to build inputs + package sources.
+    "/docs",
+    "/tests",
+    "/benchmarks",
+    "/examples",
+    "/adws",
+    "/scripts",
+    "/specs",
+    "/app_docs",
+    "/templates",
+    "/frontend",
+    "/data",
+    "/test-results",
+    "/.github",
+    "/.git",
+    "/.claude",
+    "/.omc",
+    "/.gnhf",
+    "/.qoder",
+    "/.playwright-mcp",
+    ".venv",
     ".venv-ci",
     "traces",
     "dist",
     "build",
+    ".coverage",
+    "coverage.xml",
 ]
 
 [tool.pytest.ini_options]
