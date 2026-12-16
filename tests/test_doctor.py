@@ -1,0 +1,65 @@
+"""Tests for the ``peaky-peek doctor`` preflight command."""
+
+from __future__ import annotations
+
+import socket
+from pathlib import Path
+
+import api.ui_routes
+from api.cli import run_doctor
+
+REPO_ROOT = Path(__file__).resolve().parent.parent
+
+
+def test_doctor_passes_in_checkout(monkeypatch, capsys) -> None:
+    monkeypatch.chdir(REPO_ROOT)
+    monkeypatch.delenv("AGENT_DEBUGGER_DB_URL", raising=False)
+    monkeypatch.delenv("EVIDENCE_PACKAGE_DIR", raising=False)
+    monkeypatch.delenv("AGENT_DEBUGGER_MODE", raising=False)
+
+    assert run_doctor(["--port", "0"]) == 0
+    out = capsys.readouterr().out
+    assert "PASS  python" in out
+    assert "PASS  database" in out
+    assert "PASS  ui" in out
+    assert "all checks passed" in out
+
+
+def test_doctor_fails_when_database_directory_missing(monkeypatch, capsys) -> None:
+    monkeypatch.delenv("AGENT_DEBUGGER_MODE", raising=False)
+    monkeypatch.setenv(
+        "AGENT_DEBUGGER_DB_URL",
+        "sqlite+aiosqlite:////nonexistent-doctor-dir/agent_debugger.db",
+    )
+
+    assert run_doctor(["--port", "0"]) == 1
+    out = capsys.readouterr().out
+    assert "FAIL  database" in out
+    assert "1 check(s) failed" in out
+
+
+def test_doctor_fails_when_ui_assets_missing(monkeypatch, capsys, tmp_path) -> None:
+    monkeypatch.chdir(REPO_ROOT)
+    monkeypatch.delenv("AGENT_DEBUGGER_DB_URL", raising=False)
+    monkeypatch.delenv("AGENT_DEBUGGER_MODE", raising=False)
+    monkeypatch.setattr(api.ui_routes, "DIST_PATH", tmp_path)
+
+    assert run_doctor(["--port", "0"]) == 1
+    out = capsys.readouterr().out
+    assert "FAIL  ui" in out
+
+
+def test_doctor_warns_but_passes_on_busy_port(monkeypatch, capsys) -> None:
+    monkeypatch.chdir(REPO_ROOT)
+    monkeypatch.delenv("AGENT_DEBUGGER_DB_URL", raising=False)
+    monkeypatch.delenv("AGENT_DEBUGGER_MODE", raising=False)
+
+    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as occupier:
+        occupier.bind(("127.0.0.1", 0))
+        occupier.listen(1)
+        busy_port = occupier.getsockname()[1]
+
+        assert run_doctor(["--port", str(busy_port)]) == 0
+        out = capsys.readouterr().out
+    assert "WARN  port" in out
+    assert "all checks passed" in out

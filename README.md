@@ -81,6 +81,10 @@ pip install peaky-peek-server
 peaky-peek --open   # launches API + UI at http://localhost:8000
 ```
 
+Something not working? `peaky-peek doctor` checks Python, dependencies, the
+database directory, the port, the bundled UI and the evidence package
+directory, and exits nonzero on failures.
+
 Then pick an instrumentation style. In every style the SDK needs an endpoint to deliver — `init(endpoint=...)` with no API key sends unauthenticated to your local server; with no endpoint at all the SDK stays inert (events in memory only, nothing sent).
 
 ### Option 1: Decorator (simplest)
