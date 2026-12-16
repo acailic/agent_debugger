@@ -59,6 +59,12 @@ One never overwrites the other; both are displayed next to each other.
 
 ## Operator runbook
 
+**Running the staged pilot?** Follow the
+[pilot checklist](pilots/evidence-box-pilot.md): decision record, roles,
+prerequisites, the staging call matrix, reconciliation against the target
+service log, the latency/investigation-time measurement protocol and the
+go/no-go criteria.
+
 The fastest walkthrough is the self-contained demo (no API server needed):
 
 ```bash
