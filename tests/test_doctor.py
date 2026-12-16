@@ -5,13 +5,29 @@ from __future__ import annotations
 import socket
 from pathlib import Path
 
+import pytest
+
 import api.ui_routes
 from api.cli import run_doctor
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 
 
-def test_doctor_passes_in_checkout(monkeypatch, capsys) -> None:
+@pytest.fixture()
+def ui_ready(tmp_path, monkeypatch):
+    """Point the UI check at a built dist so tests don't depend on frontend/dist.
+
+    CI's test job does not build the frontend; the checkout may or may not
+    have a local dist. Every non-UI test opts into this fixture.
+    """
+    dist = tmp_path / "dist"
+    dist.mkdir()
+    (dist / "index.html").write_text("<html></html>", encoding="utf-8")
+    monkeypatch.setattr(api.ui_routes, "DIST_PATH", dist)
+    return dist
+
+
+def test_doctor_passes_in_checkout(monkeypatch, capsys, ui_ready) -> None:
     monkeypatch.chdir(REPO_ROOT)
     monkeypatch.delenv("AGENT_DEBUGGER_DB_URL", raising=False)
     monkeypatch.delenv("EVIDENCE_PACKAGE_DIR", raising=False)
@@ -25,7 +41,7 @@ def test_doctor_passes_in_checkout(monkeypatch, capsys) -> None:
     assert "all checks passed" in out
 
 
-def test_doctor_fails_when_database_directory_missing(monkeypatch, capsys) -> None:
+def test_doctor_fails_when_database_directory_missing(monkeypatch, capsys, ui_ready) -> None:
     monkeypatch.delenv("AGENT_DEBUGGER_MODE", raising=False)
     monkeypatch.setenv(
         "AGENT_DEBUGGER_DB_URL",
@@ -49,7 +65,7 @@ def test_doctor_fails_when_ui_assets_missing(monkeypatch, capsys, tmp_path) -> N
     assert "FAIL  ui" in out
 
 
-def test_doctor_warns_but_passes_on_busy_port(monkeypatch, capsys) -> None:
+def test_doctor_warns_but_passes_on_busy_port(monkeypatch, capsys, ui_ready) -> None:
     monkeypatch.chdir(REPO_ROOT)
     monkeypatch.delenv("AGENT_DEBUGGER_DB_URL", raising=False)
     monkeypatch.delenv("AGENT_DEBUGGER_MODE", raising=False)

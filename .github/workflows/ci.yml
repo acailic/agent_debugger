@@ -40,6 +40,7 @@ jobs:
             pydantic-ai \
             openai-agents \
             langgraph \
+            respx \
             pytest \
             pytest-asyncio \
             pytest-xdist \
