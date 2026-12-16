@@ -55,6 +55,9 @@ node_modules/
 # OMC local state
 .omc/state/
 
+# Qoder agent tooling (harness reports and run evidence)
+.qoder/
+
 # Scheduled automation logs
 docs/superpowers/scheduled-reports/
 
