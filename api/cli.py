@@ -55,7 +55,9 @@ def _check_database() -> tuple[str, str]:
     path = Path(url.split(":///", 1)[1]).expanduser()
     parent = path.parent if path.parent != Path("") else Path(".")
     if not parent.is_dir():
-        return _FAIL, f"database directory {parent} does not exist"
+        if parent.exists():
+            return _FAIL, f"database path {parent} exists but is not a directory"
+        return _WARN, f"database directory {parent} does not exist yet (created on first start)"
     if not os.access(parent, os.W_OK | os.X_OK):
         return _FAIL, f"database directory {parent} is not writable"
     detail = f"{path} (directory writable"

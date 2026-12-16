@@ -20,6 +20,23 @@ def get_database_url() -> str:
     return os.environ.get("AGENT_DEBUGGER_DB_URL", DEFAULT_SQLITE_URL)
 
 
+def ensure_sqlite_directory(url: str) -> None:
+    """Create the parent directory of a file-backed SQLite URL.
+
+    First-run UX: a fresh install in an empty working directory uses the
+    default ``./data/agent_debugger.db``; without this, the server fails at
+    startup with ``unable to open database file``. No-op for in-memory and
+    non-SQLite URLs.
+    """
+    if "sqlite" not in url or ":memory:" in url:
+        return
+    _, _, raw_path = url.partition(":///")
+    if not raw_path:
+        return
+    parent = Path(raw_path).expanduser().parent
+    parent.mkdir(parents=True, exist_ok=True)
+
+
 def create_db_engine(url: str | None = None, **kwargs) -> AsyncEngine:
     db_url = url or get_database_url()
     defaults: dict[str, Any] = {"echo": False}
@@ -115,6 +132,7 @@ async def prepare_database(engine: AsyncEngine, url: str | None = None) -> None:
     from storage import Base
 
     db_url = url or get_database_url()
+    await asyncio.to_thread(ensure_sqlite_directory, db_url)
 
     if "sqlite" in db_url and ":memory:" in db_url:
         async with engine.begin() as conn:

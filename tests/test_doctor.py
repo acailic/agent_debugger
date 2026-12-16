@@ -41,11 +41,25 @@ def test_doctor_passes_in_checkout(monkeypatch, capsys, ui_ready) -> None:
     assert "all checks passed" in out
 
 
-def test_doctor_fails_when_database_directory_missing(monkeypatch, capsys, ui_ready) -> None:
+def test_doctor_warns_when_database_directory_missing(monkeypatch, capsys, ui_ready, tmp_path) -> None:
     monkeypatch.delenv("AGENT_DEBUGGER_MODE", raising=False)
     monkeypatch.setenv(
         "AGENT_DEBUGGER_DB_URL",
-        "sqlite+aiosqlite:////nonexistent-doctor-dir/agent_debugger.db",
+        f"sqlite+aiosqlite:///{tmp_path}/not-created-yet/agent_debugger.db",
+    )
+
+    assert run_doctor(["--port", "0"]) == 0
+    out = capsys.readouterr().out
+    assert "WARN  database" in out
+
+
+def test_doctor_fails_when_database_parent_is_a_file(monkeypatch, capsys, ui_ready, tmp_path) -> None:
+    monkeypatch.delenv("AGENT_DEBUGGER_MODE", raising=False)
+    blocker = tmp_path / "blocker"
+    blocker.write_text("not a directory", encoding="utf-8")
+    monkeypatch.setenv(
+        "AGENT_DEBUGGER_DB_URL",
+        f"sqlite+aiosqlite:///{blocker}/agent_debugger.db",
     )
 
     assert run_doctor(["--port", "0"]) == 1
