@@ -1,7 +1,7 @@
 # Implementation progress
 
 **Verified: 2026-12-16. Source: `main` at `8049d24` plus the same-day Docker
-packaging fix. Latest release: v0.8.0 (both packages).**
+packaging fix. Latest release: v0.8.1 (both packages).**
 
 The [roadmap](../ROADMAP.md) owns priorities and acceptance gates. This page is
 its concise implementation snapshot. The September queue items through Q15 have

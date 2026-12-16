@@ -6,6 +6,20 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 
+## [0.8.1] - 2026-12-16
+
+### Fixed
+- **First-run quick start** — a clean 0.8.0 install in an empty working
+  directory crashed at startup (`unable to open database file`) because the
+  default `./data/` directory was never created. `prepare_database` now
+  creates the SQLite parent directory; `peaky-peek doctor` warns when the
+  directory does not exist yet (created on first start) and fails only when
+  the parent path exists but is not a directory.
+- CI repair after the 0.8.0 push: the OTel import tests' `respx` dependency
+  is installed in the test job, the doctor tests no longer require a built
+  `frontend/dist`, and the frontend lockfile refresh clears a new
+  `cross-spawn` advisory (0 vulnerabilities).
+
 ## [0.8.0] - 2026-12-16
 
 The adoption-gaps release: remote MCP servers behind the evidence gateway,

@@ -2,7 +2,7 @@
 
 **Last verified: 2026-12-16. Source: `main` at `8049d24` (plus the
 verification-driven working-tree changes recorded in the same-day research
-notes). Latest release: v0.8.0 (tag `v0.8.0`, both packages); the 2026-09-20 queue below is
+notes). Latest release: v0.8.1 (tag `v0.8.1`, both packages); the 2026-09-20 queue below is
 historical and every item through Q15 has since closed.**
 
 This is the single source of priorities for the repository. It contains the
