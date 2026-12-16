@@ -113,9 +113,11 @@ Ordered by leverage toward the investigation workbench destination. Adoption
 gaps G1–G8 are analyzed in the
 [developer gap register](../research/2026-12-16-developer-gaps.md).
 
-1. **G1 — Evidence gateway HTTP transport, pilot-conditional** — only if the
-   pilot team's MCP server is remote (the enterprise norm). Transport, gateway
-   auth and per-deployment identity designed in one slice; scope ready in the
+1. **G1 — Evidence gateway HTTP transport — DELIVERED 2026-12-16.**
+   Upstream streamable HTTP (`HttpUpstream`, `upstream` config section,
+   fail-closed bearer from env, JSON + SSE, session header propagation);
+   agent→gateway side stays stdio. mTLS and remote-latency pilot measurement
+   remain. Design record:
    [HTTP transport design brief](evidence-gateway-http-transport.md).
 2. **G2 — OpenAI Agents SDK adapter** — largest uncovered framework by volume;
    native agent-run/handoff/tool/guardrail events. **Run-level adapter
@@ -128,8 +130,9 @@ gaps G1–G8 are analyzed in the
 4. **Q12 extension — CI automation of the install smoke**, including the
    Docker slice that caught the v0.7.0 `COPY evidence/` bug.
 5. **W02 crash-durable delivery** — disk spooling for pending SDK batches.
-6. **G3 — LangGraph adapter** — extend the LangChain handler to graph nodes,
-   edges and state transitions.
+6. **G3 — LangGraph adapter — DELIVERED 2026-12-16.** Run-level spans on
+   `Pregel.invoke/ainvoke` (`langgraph.invoke`), real compiled-graph test in
+   CI; node-level events stay with the LangChain handler.
 7. **G5 — Inbound OTel ingestion** — conservative `gen_ai.*` import preserving
    source IDs (W07's no-invented-provenance rule); full mapping waits for a
    stable semconv.

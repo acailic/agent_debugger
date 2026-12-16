@@ -894,9 +894,11 @@ before testing the main user journey.
   harness. See [verification](research/2026-12-16-verification.md).
 
 - 2026-12-16 (adoption gaps): OpenAI Agents SDK auto-patch adapter
-  (run-level spans, real-SDK patch lifecycle verified in CI) and conservative
-  inbound OTLP/JSON trace import with preserved source ids. See
-  [developer gaps](research/2026-12-16-developer-gaps.md).
+  (run-level spans, real-SDK patch lifecycle verified in CI), LangGraph
+  run-level adapter (real compiled-graph invoke verified in CI), conservative
+  inbound OTLP/JSON trace import with preserved source ids, and streamable-HTTP
+  upstream transport for the evidence gateway (bearer-in-env, JSON + SSE).
+  See [developer gaps](research/2026-12-16-developer-gaps.md).
 
 - 2026-11-11 (v0.7.0): Agent Evidence Box — MCP evidence gateway (stdio,
   fail-closed, idempotency keys, binding approval), atomic Ed25519 chain

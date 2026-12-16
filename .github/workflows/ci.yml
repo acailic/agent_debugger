@@ -39,6 +39,7 @@ jobs:
             langchain-core \
             pydantic-ai \
             openai-agents \
+            langgraph \
             pytest \
             pytest-asyncio \
             pytest-xdist \

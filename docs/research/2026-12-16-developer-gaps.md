@@ -51,9 +51,9 @@ workstreams.
 
 | # | Gap | Who feels it | Severity | Effort |
 |---|---|---|---|---|
-| G1 | Evidence gateway is stdio-only; remote/streamable-HTTP MCP servers (the enterprise case) can't sit behind it | Pilot customers; platform teams | **Blocks pilot generality** | M (transport + auth + tests) |
+| G1 | Evidence gateway is stdio-only; remote/streamable-HTTP MCP servers (the enterprise case) can't sit behind it — **upstream HTTP delivered 2026-12-16**: `HttpUpstream`, `upstream` config section, fail-closed bearer resolution, JSON + SSE responses, session header propagation; mTLS and remote-latency pilot measurement remain | Pilot customers; platform teams | **Reduced to pilot-dependent** | M (done; mTLS deferred) |
 | G2 | No OpenAI Agents SDK adapter (largest uncovered framework by volume) — **run-level adapter added 2026-12-16**, mock-tested; real-SDK run and Responses-API model-call capture remain | New evaluators; teams leaving hosted tracing | High → reduced to Medium remainder | M (done: S–M; remainder: S) |
-| G3 | LangGraph not supported despite being the orchestration layer of our largest adapter's ecosystem | Existing LangChain users doing multi-agent | High | M–L |
+| G3 | LangGraph not supported despite being the orchestration layer of our largest adapter's ecosystem — **dedicated run-level adapter delivered 2026-12-16** (`Pregel.invoke/ainvoke` → `langgraph.invoke` spans, real-graph test in CI); node-level events still come from the LangChain handler | Existing LangChain users doing multi-agent | Medium → reduced | S done; node-level capture is LangChain-handler territory |
 | G4 | No Claude Agent SDK, Google ADK, Mastra/TS coverage | Framework-diverse teams; watch list | Medium (watch) | L each |
 | G5 | No inbound OTel ingestion; export-only telemetry — **OTLP/JSON importer delivered 2026-12-16** (`agent_debugger_sdk/telemetry/otlp.py`: trace/span ids preserved as attributes, one event per span, documented operation mapping); OTLP/protobuf endpoint and a versioned mapping remain | Teams with existing APM pipelines (Datadog, Honeycomb, Phoenix) | Medium → reduced | M (done: S–M; remainder: M) |
 | G6 | No fleet view across gateways/engines — package list is one directory per deployment | Enterprises with "dozens of MCP servers" | Medium (post-pilot) | M |

@@ -19,6 +19,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   from site-packages (source checkouts still work unchanged).
 
 ### Added
+- Evidence gateway: streamable-HTTP upstream transport (`HttpUpstream`) for
+  remote MCP servers — JSON and text/event-stream responses, `Mcp-Session-Id`
+  propagation, `MCP-Protocol-Version` header, bearer token resolved from a
+  named environment variable at startup (missing token refuses to start).
+  Configured via an `upstream` section that is mutually exclusive with
+  `upstream_command`; the agent→gateway side stays stdio. Same fail-closed
+  semantics as stdio: transport loss after send is `unknown`, never retried.
+  `httpx` is now an explicit server dependency.
 - Inbound OTel import (W07/G5): `agent_debugger_sdk.telemetry.otlp` converts
   OTLP/JSON trace exports into Peaky Peek events — one event per span, span id
   as the event id, original trace/span ids preserved as `otel.*` attributes,
@@ -34,6 +42,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   (decision record, staging call matrix, reconciliation, measurement, go/no-go)
   and `scripts/pilot_measure_gateway.py` — direct-vs-gateway latency harness
   against the ≤ 50 ms p95 overhead target.
+- Auto-patch: `langgraph` adapter wrapping `Pregel.invoke` / `Pregel.ainvoke`
+  (inherited by compiled graphs) with run-level `agent_start` / `agent_end`
+  events named `langgraph.invoke`; streaming passes through, node-level
+  events come from the LangChain handler. Real compiled-graph test runs in
+  CI; `stream`/`astream` untouched.
 - Auto-patch: `openai-agents` adapter wrapping the OpenAI Agents SDK's
   `Runner.run` / `Runner.run_sync` with run-level `agent_start` / `agent_end`
   (or `error`) events named after the starting agent. Both classmethods

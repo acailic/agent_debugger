@@ -19,6 +19,7 @@ nothing more:
 | pydantic-ai | **2.46.0** (pydantic-ai-slim 2.46.0) | 2026-09-21 | Verified via `TestModel` and `FunctionModel` (no network). |
 | openai / anthropic / crewai / autogen / llamaindex | — | — | Not installed in the verification environment; rows below are MOCKED-ONLY or NOT SUPPORTED by code inspection. |
 | openai-agents | **0.27.0** (patch/unpatch only) | 2026-12-16 | Real classmethod patch/restore verified; event behaviour MOCKED-ONLY. |
+| langgraph | **1.3.3** | 2026-12-16 | Real compiled-graph invoke verified (`tests/adapters/test_langgraph_real.py`); CI installs the package. |
 
 ## Matrix
 
@@ -31,7 +32,7 @@ Legend for VERIFIED-BY-TEST references: `capmx` = `tests/adapters/framework_capa
 | Sessions | VERIFIED-BY-TEST | `capmx::test_session_boundary_events_emitted` — `session_start` / `session_end` events bracket the trace. |
 | LLM calls | VERIFIED-BY-TEST | `capmx::test_llm_start_and_end_captured_async`, `::test_sync_invoke_path_captures_events` — async and sync invoke both emit `LLMRequestEvent` + `LLMResponseEvent`. Caveats: langchain-core ≥ 1.0 routes chat models through the `on_chat_model_start → on_llm_start` fallback, so prompts arrive stringified (`"Human: <prompt>"`); the model label is best-effort (invocation params first, else the serialized run name, e.g. `GenericFakeChatModel`). |
 | Tools | VERIFIED-BY-TEST | `capmx::test_tool_start_and_end_captured`, `::test_tool_calls_in_llm_response_extracted` — `ToolCallEvent` (name + arguments from `kwargs["inputs"]`) and `ToolResultEvent`; tool calls attached to an `AIMessage` surface on the LLM response event. |
-| Chains / graphs | VERIFIED-BY-TEST (LCEL runnables) | `capmx::test_chain_start_and_end_captured`, `::test_nested_runs_link_parents` — start/end `AGENT_START`/`AGENT_END` events for `RunnableSequence`, `ChatPromptTemplate`, `RunnableLambda`, with correct parent linkage. **LangGraph is NOT SUPPORTED** (no adapter exists). |
+| Chains / graphs | VERIFIED-BY-TEST (LCEL runnables) | `capmx::test_chain_start_and_end_captured`, `::test_nested_runs_link_parents` — start/end `AGENT_START`/`AGENT_END` events for `RunnableSequence`, `ChatPromptTemplate`, `RunnableLambda`, with correct parent linkage. **LangGraph compiled graphs** use the dedicated `langgraph` adapter below for run-level spans; pass this handler in the graph config callbacks for node-level chain events. |
 | Decisions | NOT SUPPORTED | No adapter API records `DecisionEvent`. Users can call `TraceContext.record_decision` manually inside the trace session. |
 | Errors | VERIFIED-BY-TEST | `::test_llm_error_propagates_and_captured`, `::test_chain_error_propagates_and_captured`, `::test_tool_error_captured_with_tool_name` — exceptions propagate to the caller AND `ErrorEvent` / errored `ToolResultEvent` are captured. |
 | Streaming | NOT SUPPORTED | The handler implements no `on_llm_new_token` callback; streamed token runs are not captured. |
@@ -132,6 +133,19 @@ with a stubbed `agents` module — real-model runs remain the W07/G2 follow-up.
 | Handoffs / tools (per-agent) | NOT SUPPORTED | No per-handoff or per-tool events; only run boundaries. |
 | Streaming | NOT SUPPORTED | `Runner.run_streamed` is passed through unchanged (same policy as the OpenAI adapter's streaming calls). |
 | Errors | MOCKED-ONLY | `test_error_emits_event_and_reraises` — an `error` event is emitted and the exception propagates. |
+
+### `agent_debugger_sdk/auto_patch/adapters/langgraph_adapter.py` — LangGraphAdapter (registered as `langgraph`)
+
+Added 2026-12-16. `CompiledStateGraph` inherits its `invoke`/`ainvoke` from
+`langgraph.pregel.Pregel`; the adapter patches those class methods.
+
+| Capability | Status | Evidence / notes |
+| --- | --- | --- |
+| Graph runs (sync) | VERIFIED-BY-TEST (real SDK) | `tests/adapters/test_langgraph_real.py::test_real_graph_invoke_emits_run_events` — a real compiled two-node graph emits `agent_start` / `agent_end` named `langgraph.invoke`. |
+| Graph runs (async) | MOCKED-ONLY | `tests/auto_patch/test_langgraph_adapter.py::test_async_ainvoke_emits_start_and_end`; async real-graph run not yet exercised. |
+| Node-level events | NOT SUPPORTED by this adapter | Pass `LangChainTracingHandler` in the graph's config callbacks — LangChain `on_chain_start/end` covers nodes (see the LangChain section). |
+| Streaming | NOT SUPPORTED | `stream` / `astream` are passed through unchanged. |
+| Errors | MOCKED-ONLY | Error event emitted and the exception re-raised (`test_error_emits_event_and_reraises`). |
 
 ## How to run the real-framework suite
 

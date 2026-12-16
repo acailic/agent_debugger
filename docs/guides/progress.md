@@ -35,12 +35,12 @@ extensions, and the post-Evidence-Box plan in
 | Area | Current limitation | Roadmap work |
 |---|---|---|
 | Evidence Box pilot (Q16) | No customer team, no staging run, no measured latency or investigation-time numbers | [Next-steps plan](../plans/2026-12-16-next-steps.md) tracks B/C |
-| Evidence gateway transport | JSON-RPC over stdio only; remote/streamable-HTTP MCP servers cannot sit behind it | G1 in [developer gaps](../research/2026-12-16-developer-gaps.md) |
+| Evidence gateway transport | stdio **and streamable HTTP upstream** (delivered 2026-12-16; bearer-in-env, JSON + SSE, session header; mTLS and remote-latency measurement remain) | G1 in [developer gaps](../research/2026-12-16-developer-gaps.md) |
 | Delivery recovery | Retry and partial-write recovery exist; pending memory batches are not crash-durable | W02 |
 | Framework continuation | Generic runtime continuation and cached tool/model replay are not implemented | W04 |
 | Hosted identity and ownership | Real hosted-startup e2e green; tenant-scoped analytics store and SSE cursor recovery remain | W10 |
 | Failure memory and clustering | Components exist; measured retrieval quality and retention lifecycle remain | W06 / W11 |
-| Framework and OTel coverage | 7+1 auto-patch adapters (OpenAI Agents SDK added 2026-12-16; **no Claude Agent SDK, ADK or LangGraph adapter**); OTel: export module plus conservative OTLP/JSON **import** (no protobuf endpoint, no versioned gen_ai mapping yet) | G2–G5 in [developer gaps](../research/2026-12-16-developer-gaps.md), W07 |
+| Framework and OTel coverage | 8+1 auto-patch adapters (OpenAI Agents SDK and LangGraph added 2026-12-16; **no Claude Agent SDK or ADK adapter**); OTel: export module plus conservative OTLP/JSON **import** (no protobuf endpoint, no versioned gen_ai mapping yet) | G2–G5 in [developer gaps](../research/2026-12-16-developer-gaps.md), W07 |
 | Teams, billing and adoption | Hosted product surfaces are not implemented; repeat use and willingness to pay are unmeasured | W12 |
 
 ## Next work

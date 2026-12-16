@@ -4,6 +4,7 @@ from agent_debugger_sdk.auto_patch.adapters.anthropic_adapter import AnthropicAd
 from agent_debugger_sdk.auto_patch.adapters.autogen_adapter import AutoGenAdapter
 from agent_debugger_sdk.auto_patch.adapters.crewai_adapter import CrewAIAdapter
 from agent_debugger_sdk.auto_patch.adapters.langchain_adapter import LangChainAdapter
+from agent_debugger_sdk.auto_patch.adapters.langgraph_adapter import LangGraphAdapter
 from agent_debugger_sdk.auto_patch.adapters.llamaindex_adapter import LlamaIndexAdapter
 from agent_debugger_sdk.auto_patch.adapters.openai_adapter import OpenAIAdapter
 from agent_debugger_sdk.auto_patch.adapters.openai_agents_adapter import OpenAIAgentsAdapter
@@ -16,6 +17,7 @@ __all__ = [
     "AutoGenAdapter",
     "CrewAIAdapter",
     "LangChainAdapter",
+    "LangGraphAdapter",
     "LlamaIndexAdapter",
     "OpenAIAdapter",
     "OpenAIAgentsAdapter",
