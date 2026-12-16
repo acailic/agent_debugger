@@ -33,6 +33,7 @@ COPY agent_debugger_sdk/ ./agent_debugger_sdk/
 COPY api/ ./api/
 COPY auth/ ./auth/
 COPY collector/ ./collector/
+COPY evidence/ ./evidence/
 COPY redaction/ ./redaction/
 COPY storage/ ./storage/
 
