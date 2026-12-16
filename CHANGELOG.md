@@ -6,7 +6,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 
-## [Unreleased]
+## [0.8.0] - 2026-12-16
+
+The adoption-gaps release: remote MCP servers behind the evidence gateway,
+LangGraph and OpenAI Agents SDK coverage, inbound OTel import, a doctor
+preflight, and packaging fixes after a full re-verification of `main`.
 
 ### Fixed
 - **Docker image** — the v0.7.0 image crashed at import
@@ -51,12 +55,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `Runner.run` / `Runner.run_sync` with run-level `agent_start` / `agent_end`
   (or `error`) events named after the starting agent. Both classmethods
   delegate to an internal runner, so there is no double emission;
-  `run_streamed` is passed through. Mock-tested (`tests/auto_patch/`);
-  real-SDK verification and Responses-API model-call capture are follow-ups.
+  `run_streamed` is passed through. Patch lifecycle verified against
+  openai-agents 0.27.0 in CI; Responses-API model-call capture is a follow-up.
 
 ### Docs
 - 2026-12-16 verification evidence (suite, contract gate, browser smoke,
   install smoke, installed-wheel evidence CLI), developer-needs gap analysis,
+  adapter capability matrix refresh (LangGraph and OpenAI Agents statuses),
   refreshed ROADMAP/progress headers and the post-v0.7.0 next-steps plan.
 
 ## [0.7.0] - 2026-11-11
