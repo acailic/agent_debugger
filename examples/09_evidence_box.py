@@ -27,12 +27,16 @@ No API server needed; everything runs in ``--out`` (default
 from __future__ import annotations
 
 import argparse
+import importlib.util
 import json
 import os
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+# From a source checkout this script runs uninstalled; when the server wheel
+# is installed, prefer site-packages so the demo proves the installed artifacts.
+if importlib.util.find_spec("evidence") is None:
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from evidence.cli import main as evidence_main
 from evidence.gateway import GatewayConfig, build_runtime, finalize_execution
