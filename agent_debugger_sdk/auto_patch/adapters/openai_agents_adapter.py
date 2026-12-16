@@ -84,7 +84,7 @@ class OpenAIAgentsAdapter(BaseAdapter, AgentAdapterMixin):
 
         adapter = self
 
-        async def traced_run(cls, starting_agent, input, *args, **kwargs):
+        async def traced_run(_cls, starting_agent, input, *args, **kwargs):
             name = _agent_name(starting_agent)
             return await adapter._wrap_async_call(
                 lambda: adapter._original_run(starting_agent, input, *args, **kwargs),
@@ -93,7 +93,7 @@ class OpenAIAgentsAdapter(BaseAdapter, AgentAdapterMixin):
                 error_name=f"{name}.run.error",
             )
 
-        def traced_run_sync(cls, starting_agent, input, *args, **kwargs):
+        def traced_run_sync(_cls, starting_agent, input, *args, **kwargs):
             name = _agent_name(starting_agent)
             return adapter._wrap_sync_call(
                 lambda: adapter._original_run_sync(starting_agent, input, *args, **kwargs),

@@ -38,6 +38,7 @@ jobs:
             httpx \
             langchain-core \
             pydantic-ai \
+            openai-agents \
             pytest \
             pytest-asyncio \
             pytest-xdist \
