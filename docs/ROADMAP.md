@@ -86,7 +86,7 @@ results, skipped Redis checks and scope limits.
 | Main CI | **RECOVERED 2026-09-20** | #324 fixed (`09ec3dc`) and closed. Q02's three consecutive green matrices: `423ab82` (35479465055), `07efd4e` (35479673383), `2e45fe7` (35479946771); `f9dc240` also passed (35480122316). Covers Python 3.10/3.11/3.12 with `-k "not integration"`, coverage, contract checks, frontend build/tests and dependency security; advisory checks remain nonblocking | [Delivery evidence](research/2026-09-20-planning-evidence.md#delivery-refresh-after-the-fixes) |
 | Latest repository workflows | **MIXED / SCAN FIX VERIFIED LOCALLY** | `f832204` CI passed (35483421378); Gitleaks failed (35483421310) on one synthetic fixture. Exact fingerprints pass the failed range in two scanner versions; new GitHub evidence and a separate 19-finding historical baseline remain open | [Delivery follow-up](research/2026-09-20-delivery-followup.md#secret-scan-diagnosis-and-local-correction) |
 | Type checks and API contracts | **PARTIAL** | Contract gate committed in `ac819c0` and green: 8 response field sets, 3 enum unions, 72 frontend routes, plus mutation regressions. Runtime payload types/nullability remain Q04; Pyright remains advisory | [Delivery evidence](research/2026-09-20-planning-evidence.md#delivery-refresh-after-the-fixes) |
-| OTel interoperability | **PARTIAL** | Exporter setup exists; native event-to-span wiring and inbound ingestion not established | [Core audit](research/2026-09-19-core-status.md) |
+| OTel interoperability | **PARTIAL→improved** | Exporter setup exists; **inbound OTLP/JSON trace import added 2026-12-16** (`agent_debugger_sdk/telemetry/otlp.py`) — one imported event per span, trace/span ids preserved as attributes, provenance-tagged; OTLP/protobuf endpoint and a versioned gen_ai mapping await a stable semconv | [Core audit](research/2026-09-19-core-status.md), [gaps](research/2026-12-16-developer-gaps.md) |
 | Agent Evidence Box (signed MCP evidence) | **PARTIAL** | Investigation-side pilot slice landed 2026-11-11: shared typed contract (`evidence/schema.py`), timeline adapter with display-side redaction and verifier-verdict merge, `GET /api/evidence/packages[/{execution_id}]`, EvidencePanel in the AuditPanel showing the cryptographic verdict separately from the behavioral audit. Remaining: gateway/checkpoint/exporter/CLI deliveries and the staged customer pilot | [Evidence Box](evidence-box.md), [plan](plans/agent-evidence-box.md) |
 | Teams, hosted accounts, billing and paid adoption | **NOT STARTED / UNVERIFIED** | Product surfaces absent in inspected app; actual customer adoption not measured | [Platform](research/2026-09-19-platform-status.md), [research](research/2026-09-20-planning-evidence.md) |
 
@@ -890,7 +890,13 @@ before testing the main user journey.
   contract gate 74 routes / 0 drifts, real-browser smoke green, install smoke
   green, installed-wheel `peaky-peek-evidence` proof; fixed the Docker image
   missing `COPY evidence/` (v0.7.0 regression, server crashed at import) with
-  a static drift test. See [verification](research/2026-12-16-verification.md).
+  a static drift test; sdist trim, `peaky-peek doctor`, pilot kit + latency
+  harness. See [verification](research/2026-12-16-verification.md).
+
+- 2026-12-16 (adoption gaps): OpenAI Agents SDK auto-patch adapter
+  (run-level spans, real-SDK patch lifecycle verified in CI) and conservative
+  inbound OTLP/JSON trace import with preserved source ids. See
+  [developer gaps](research/2026-12-16-developer-gaps.md).
 
 - 2026-11-11 (v0.7.0): Agent Evidence Box — MCP evidence gateway (stdio,
   fail-closed, idempotency keys, binding approval), atomic Ed25519 chain

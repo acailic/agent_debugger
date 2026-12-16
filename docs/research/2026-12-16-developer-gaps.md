@@ -55,7 +55,7 @@ workstreams.
 | G2 | No OpenAI Agents SDK adapter (largest uncovered framework by volume) — **run-level adapter added 2026-12-16**, mock-tested; real-SDK run and Responses-API model-call capture remain | New evaluators; teams leaving hosted tracing | High → reduced to Medium remainder | M (done: S–M; remainder: S) |
 | G3 | LangGraph not supported despite being the orchestration layer of our largest adapter's ecosystem | Existing LangChain users doing multi-agent | High | M–L |
 | G4 | No Claude Agent SDK, Google ADK, Mastra/TS coverage | Framework-diverse teams; watch list | Medium (watch) | L each |
-| G5 | No inbound OTel ingestion; export-only telemetry | Teams with existing APM pipelines (Datadog, Honeycomb, Phoenix) | Medium | M |
+| G5 | No inbound OTel ingestion; export-only telemetry — **OTLP/JSON importer delivered 2026-12-16** (`agent_debugger_sdk/telemetry/otlp.py`: trace/span ids preserved as attributes, one event per span, documented operation mapping); OTLP/protobuf endpoint and a versioned mapping remain | Teams with existing APM pipelines (Datadog, Honeycomb, Phoenix) | Medium → reduced | M (done: S–M; remainder: M) |
 | G6 | No fleet view across gateways/engines — package list is one directory per deployment | Enterprises with "dozens of MCP servers" | Medium (post-pilot) | M |
 | G7 | No JS/TS SDK | Mastra/Node/Vercel AI SDK teams | Medium (later) | L |
 | G8 | Small DX gaps: no `peaky-peek doctor` preflight; Redis only ships in the server `cloud` extra, so local dev/test venvs skip both Redis modules unless CI-style extras are installed | New users diagnosing setup; contributors | Low | S |

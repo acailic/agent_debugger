@@ -19,6 +19,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   from site-packages (source checkouts still work unchanged).
 
 ### Added
+- Inbound OTel import (W07/G5): `agent_debugger_sdk.telemetry.otlp` converts
+  OTLP/JSON trace exports into Peaky Peek events — one event per span, span id
+  as the event id, original trace/span ids preserved as `otel.*` attributes,
+  documented operation mapping (tool_call / llm_request / agent_turn), and
+  `import_otlp_traces()` that creates one session per OTel trace and reports
+  sent/failed counts. OTLP/protobuf ingestion and a versioned mapping remain.
 - `peaky-peek doctor` — preflight command checking Python version, server
   dependencies, the database directory, the bind port, bundled UI assets, the
   evidence package directory and the auth mode; exits nonzero on failures.

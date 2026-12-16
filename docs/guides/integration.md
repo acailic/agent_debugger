@@ -166,6 +166,27 @@ handler.set_context(context)
 
 The current LangChain path is handler-based. For zero-code instrumentation across frameworks (OpenAI, OpenAI Agents SDK, Anthropic, LangChain, PydanticAI, CrewAI, AutoGen, LlamaIndex), set `PEAKY_PEEK_AUTO_PATCH=all` before running your agent — see the [auto-patch module](../../agent_debugger_sdk/auto_patch/__init__.py) for the environment knobs.
 
+## Importing existing OpenTelemetry traces
+
+If your agents are already instrumented with OTel (GenAI semantic conventions),
+import the traces instead of re-instrumenting:
+
+```python
+from agent_debugger_sdk.telemetry.otlp import import_otlp_traces
+
+payload = otlp_json_export_dict  # an OTLP/HTTP JSON trace export (resourceSpans → scopeSpans → spans)
+result = import_otlp_traces(payload, endpoint="http://localhost:8000")
+print(result.sessions)   # otel trace id -> Peaky Peek session id
+```
+
+One event is created per span (no synthetic start/end pairs), the event id is
+the span id, and the original trace/span ids are preserved as attributes
+(`otel.trace_id`, `otel.span_id`) so imported rows stay distinguishable from
+native capture. Mapping: `execute_tool` → `tool_call`, chat/completion/
+embedding operations → `llm_request`, agent operations and unknown spans →
+`agent_turn`. OTLP/protobuf ingestion and a versioned `gen_ai.*` mapping are
+follow-ups while the semantic conventions are unstable.
+
 ## Which Option To Pick
 
 - use `TraceContext` if you want the clearest and most explicit setup

@@ -40,7 +40,7 @@ extensions, and the post-Evidence-Box plan in
 | Framework continuation | Generic runtime continuation and cached tool/model replay are not implemented | W04 |
 | Hosted identity and ownership | Real hosted-startup e2e green; tenant-scoped analytics store and SSE cursor recovery remain | W10 |
 | Failure memory and clustering | Components exist; measured retrieval quality and retention lifecycle remain | W06 / W11 |
-| Framework and OTel coverage | 7 auto-patch adapters; **no OpenAI Agents SDK, Claude Agent SDK, ADK or LangGraph adapter**; OTel export-only, no inbound ingestion | G2–G5 in [developer gaps](../research/2026-12-16-developer-gaps.md), W07 |
+| Framework and OTel coverage | 7+1 auto-patch adapters (OpenAI Agents SDK added 2026-12-16; **no Claude Agent SDK, ADK or LangGraph adapter**); OTel: export module plus conservative OTLP/JSON **import** (no protobuf endpoint, no versioned gen_ai mapping yet) | G2–G5 in [developer gaps](../research/2026-12-16-developer-gaps.md), W07 |
 | Teams, billing and adoption | Hosted product surfaces are not implemented; repeat use and willingness to pay are unmeasured | W12 |
 
 ## Next work

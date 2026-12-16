@@ -22,6 +22,21 @@ from __future__ import annotations
 
 import logging
 
+from agent_debugger_sdk.telemetry.otlp import (
+    OtlpImportResult,
+    events_from_otlp,
+    import_otlp_traces,
+)
+
+__all__ = [
+    "OtlpImportResult",
+    "events_from_otlp",
+    "get_tracer",
+    "import_otlp_traces",
+    "init_telemetry",
+    "is_telemetry_enabled",
+]
+
 logger = logging.getLogger(__name__)
 
 _initialized = False
