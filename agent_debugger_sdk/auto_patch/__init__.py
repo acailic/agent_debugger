@@ -42,6 +42,7 @@ __all__ = ["PatchConfig", "activate", "deactivate"]
 # ---------------------------------------------------------------------------
 _ADAPTER_NAMES: list[str] = [
     "openai",
+    "openai-agents",
     "anthropic",
     "langchain",
     "pydanticai",
@@ -81,10 +82,13 @@ def _load_adapters(registry: PatchRegistry) -> None:
     from agent_debugger_sdk.auto_patch.adapters.langchain_adapter import LangChainAdapter
     from agent_debugger_sdk.auto_patch.adapters.llamaindex_adapter import LlamaIndexAdapter
     from agent_debugger_sdk.auto_patch.adapters.openai_adapter import OpenAIAdapter
+    from agent_debugger_sdk.auto_patch.adapters.openai_agents_adapter import OpenAIAgentsAdapter
     from agent_debugger_sdk.auto_patch.adapters.pydanticai_adapter import PydanticAIAdapter
 
     if "openai" not in existing_names:
         registry.register(OpenAIAdapter())
+    if "openai-agents" not in existing_names:
+        registry.register(OpenAIAgentsAdapter())
     if "anthropic" not in existing_names:
         registry.register(AnthropicAdapter())
     if "langchain" not in existing_names:

@@ -52,7 +52,7 @@ workstreams.
 | # | Gap | Who feels it | Severity | Effort |
 |---|---|---|---|---|
 | G1 | Evidence gateway is stdio-only; remote/streamable-HTTP MCP servers (the enterprise case) can't sit behind it | Pilot customers; platform teams | **Blocks pilot generality** | M (transport + auth + tests) |
-| G2 | No OpenAI Agents SDK adapter (largest uncovered framework by volume) | New evaluators; teams leaving hosted tracing | High | M |
+| G2 | No OpenAI Agents SDK adapter (largest uncovered framework by volume) — **run-level adapter added 2026-12-16**, mock-tested; real-SDK run and Responses-API model-call capture remain | New evaluators; teams leaving hosted tracing | High → reduced to Medium remainder | M (done: S–M; remainder: S) |
 | G3 | LangGraph not supported despite being the orchestration layer of our largest adapter's ecosystem | Existing LangChain users doing multi-agent | High | M–L |
 | G4 | No Claude Agent SDK, Google ADK, Mastra/TS coverage | Framework-diverse teams; watch list | Medium (watch) | L each |
 | G5 | No inbound OTel ingestion; export-only telemetry | Teams with existing APM pipelines (Datadog, Honeycomb, Phoenix) | Medium | M |

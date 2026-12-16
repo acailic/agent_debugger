@@ -118,7 +118,10 @@ gaps G1–G8 are analyzed in the
    auth and per-deployment identity designed in one slice; scope ready in the
    [HTTP transport design brief](evidence-gateway-http-transport.md).
 2. **G2 — OpenAI Agents SDK adapter** — largest uncovered framework by volume;
-   native agent-run/handoff/tool/guardrail events.
+   native agent-run/handoff/tool/guardrail events. **Run-level adapter
+   delivered 2026-12-16** (`Runner.run`/`run_sync` → `agent_start`/`agent_end`,
+   mock-tested); remainder: verify against the real SDK and add
+   Responses-API model-call capture.
 3. **Q11 extension + EvidencePanel** — multi-browser and hosted-mode browser
    journeys, including the evidence panel added in v0.7.0 (the current smoke
    covers the audit/restore path only).

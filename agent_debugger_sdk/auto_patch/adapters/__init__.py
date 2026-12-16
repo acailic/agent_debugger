@@ -6,6 +6,7 @@ from agent_debugger_sdk.auto_patch.adapters.crewai_adapter import CrewAIAdapter
 from agent_debugger_sdk.auto_patch.adapters.langchain_adapter import LangChainAdapter
 from agent_debugger_sdk.auto_patch.adapters.llamaindex_adapter import LlamaIndexAdapter
 from agent_debugger_sdk.auto_patch.adapters.openai_adapter import OpenAIAdapter
+from agent_debugger_sdk.auto_patch.adapters.openai_agents_adapter import OpenAIAgentsAdapter
 from agent_debugger_sdk.auto_patch.adapters.pydanticai_adapter import PydanticAIAdapter
 from agent_debugger_sdk.auto_patch.registry import AgentAdapterMixin
 
@@ -17,5 +18,6 @@ __all__ = [
     "LangChainAdapter",
     "LlamaIndexAdapter",
     "OpenAIAdapter",
+    "OpenAIAgentsAdapter",
     "PydanticAIAdapter",
 ]

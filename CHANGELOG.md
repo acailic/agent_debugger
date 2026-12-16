@@ -28,6 +28,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   (decision record, staging call matrix, reconciliation, measurement, go/no-go)
   and `scripts/pilot_measure_gateway.py` — direct-vs-gateway latency harness
   against the ≤ 50 ms p95 overhead target.
+- Auto-patch: `openai-agents` adapter wrapping the OpenAI Agents SDK's
+  `Runner.run` / `Runner.run_sync` with run-level `agent_start` / `agent_end`
+  (or `error`) events named after the starting agent. Both classmethods
+  delegate to an internal runner, so there is no double emission;
+  `run_streamed` is passed through. Mock-tested (`tests/auto_patch/`);
+  real-SDK verification and Responses-API model-call capture are follow-ups.
 
 ### Docs
 - 2026-12-16 verification evidence (suite, contract gate, browser smoke,

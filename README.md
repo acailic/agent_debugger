@@ -125,7 +125,7 @@ async with trace_session("weather_agent") as ctx:
 PEAKY_PEEK_AUTO_PATCH=all python my_agent.py
 ```
 
-Works with **PydanticAI, LangChain, OpenAI SDK, CrewAI, AutoGen, LlamaIndex, and Anthropic** — no imports or decorators needed. Use `all`, or a comma-separated adapter list (e.g. `openai,anthropic`); any other value patches nothing.
+Works with **PydanticAI, LangChain, OpenAI SDK, OpenAI Agents SDK, CrewAI, AutoGen, LlamaIndex, and Anthropic** — no imports or decorators needed. Use `all`, or a comma-separated adapter list (e.g. `openai,openai-agents`); any other value patches nothing. The OpenAI Agents adapter captures run-level spans (`triage.run` → `triage.run.end`); combine it with `openai` to also capture the underlying model calls.
 
 ---
 

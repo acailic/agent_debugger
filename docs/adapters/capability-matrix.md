@@ -18,6 +18,7 @@ nothing more:
 | langchain-core | **1.6.3** | 2026-09-21 | Verified via `GenericFakeChatModel`, LCEL `RunnableSequence`/`RunnableLambda`/`ChatPromptTemplate`, real `@tool`s. |
 | pydantic-ai | **2.46.0** (pydantic-ai-slim 2.46.0) | 2026-09-21 | Verified via `TestModel` and `FunctionModel` (no network). |
 | openai / anthropic / crewai / autogen / llamaindex | — | — | Not installed in the verification environment; rows below are MOCKED-ONLY or NOT SUPPORTED by code inspection. |
+| openai-agents | **0.27.0** (patch/unpatch only) | 2026-12-16 | Real classmethod patch/restore verified; event behaviour MOCKED-ONLY. |
 
 ## Matrix
 
@@ -115,6 +116,21 @@ its `instrument()` run-wrapping, `run_sync` routing, and message processing
 work as written. One behavioural note: plain exceptions in tools no longer
 auto-retry in pydantic-ai ≥ 1.0 — tools must raise `ModelRetry` for the
 retry-capture path.
+
+### `agent_debugger_sdk/auto_patch/adapters/openai_agents_adapter.py` — OpenAIAgentsAdapter (registered as `openai-agents`)
+
+Added 2026-12-16. Patch/unpatch verified against the real
+**openai-agents 0.27.0** classmethods; event behaviour is exercised only with
+a stubbed `agents` module — **MOCKED-ONLY** behaviour, real-model runs remain
+the W07/G2 follow-up.
+
+| Capability | Status | Evidence / notes |
+| --- | --- | --- |
+| Agent runs | MOCKED-ONLY | `Runner.run` / `Runner.run_sync` are wrapped at the class level; each run emits `agent_start` / `agent_end` (or `error`) named `<agent>.run` / `<agent>.run.end`. Both delegate to an internal `AgentRunner` instance, never to each other, so there is no double emission. |
+| LLM calls | NOT SUPPORTED by this adapter | The Agents SDK calls the OpenAI **Responses** API; the `openai` adapter only patches `chat.completions.create`. Combining `openai,openai-agents` adds run-level spans but does **not** yet capture the SDK's model calls. |
+| Handoffs / tools (per-agent) | NOT SUPPORTED | No per-handoff or per-tool events; only run boundaries. |
+| Streaming | NOT SUPPORTED | `Runner.run_streamed` is passed through unchanged (same policy as the OpenAI adapter's streaming calls). |
+| Errors | MOCKED-ONLY | `test_error_emits_event_and_reraises` — an `error` event is emitted and the exception propagates. |
 
 ## How to run the real-framework suite
 

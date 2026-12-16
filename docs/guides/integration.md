@@ -164,7 +164,7 @@ handler = LangChainTracingHandler(session_id="demo")
 handler.set_context(context)
 ```
 
-The current LangChain path is handler-based. For zero-code instrumentation across frameworks (OpenAI, Anthropic, LangChain, PydanticAI, CrewAI, AutoGen, LlamaIndex), set `PEAKY_PEEK_AUTO_PATCH=all` before running your agent — see the [auto-patch module](../../agent_debugger_sdk/auto_patch/__init__.py) for the environment knobs.
+The current LangChain path is handler-based. For zero-code instrumentation across frameworks (OpenAI, OpenAI Agents SDK, Anthropic, LangChain, PydanticAI, CrewAI, AutoGen, LlamaIndex), set `PEAKY_PEEK_AUTO_PATCH=all` before running your agent — see the [auto-patch module](../../agent_debugger_sdk/auto_patch/__init__.py) for the environment knobs.
 
 ## Which Option To Pick
 
